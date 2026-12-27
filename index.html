@@ -362,4 +362,25 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
-// ----
+// ---------- input ----------
+const buttons=[...document.querySelectorAll('[data-k]')];
+function release(){for(const b of buttons){keys[b.dataset.k]=false;b.classList.remove('on');}}
+for(const b of buttons){
+  const set=v=>e=>{e.preventDefault();keys[b.dataset.k]=v;b.classList.toggle('on',v);};
+  b.addEventListener('pointerdown',set(true));
+  for(const n of['pointerup','pointercancel','lostpointercapture','pointerleave'])b.addEventListener(n,set(false));
+}
+addEventListener('contextmenu',e=>e.preventDefault());
+const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'boost',ArrowDown:'brake',a:'left',d:'right',w:'boost',s:'brake'};
+addEventListener('keydown',e=>{if(map[e.key]){keys[map[e.key]]=true;e.preventDefault();}if(e.key==='Escape')pause();});
+addEventListener('keyup',e=>{if(map[e.key])keys[map[e.key]]=false;});
+addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend();}else if(ac)ac.resume();});
+$('go').onclick=start;
+$('pause').onclick=pause;
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';};
+reset();spawn();garage();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
